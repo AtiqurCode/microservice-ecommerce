@@ -1,0 +1,66 @@
+# Secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Dependencies
+node_modules/
+vendor/
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Java / Maven
+target/
+*.class
+*.jar
+*.war
+.mvn/wrapper/maven-wrapper.jar
+
+# Node / Nuxt
+.nuxt/
+.output/
+.data/
+.nitro/
+.cache/
+dist/
+*.tsbuildinfo
+
+# Laravel
+public/build/
+public/hot
+public/storage
+storage/*.key
+storage/pail
+bootstrap/cache/*.php
+.phpunit.cache/
+.phpunit.result.cache
+.phpactor.json
+auth.json
+Homestead.json
+Homestead.yaml
+
+# SQLite leftovers from the initial Laravel kits
+*.sqlite
+*.sqlite-journal
+
+# Logs / OS / IDE
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.fleet/
+.nova/
+.zed/
+*.iml
+
+# Docker
+.docker-data/
