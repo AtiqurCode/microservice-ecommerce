@@ -1,0 +1,14 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "ecommerce",
+      "Group": "Servers",
+      "Host": "postgres",
+      "Port": 5432,
+      "MaintenanceDB": "postgres",
+      "Username": "ecommerce",
+      "SSLMode": "prefer",
+      "PassFile": "/tmp/pgpass"
+    }
+  }
+}
