@@ -35,4 +35,23 @@ return [
         ],
     ],
 
+    'auth' => [
+        'url' => env('AUTH_SERVICE_URL', 'http://auth:8000'),
+    ],
+
+    'product' => [
+        'url' => env('PRODUCT_SERVICE_URL', 'http://product:8080'),
+    ],
+
+    'inventory' => [
+        'url' => env('INVENTORY_SERVICE_URL', 'http://inventory:8080'),
+    ],
+
+    'rabbitmq' => [
+        'host' => env('RABBITMQ_HOST', 'rabbitmq'),
+        'port' => env('RABBITMQ_PORT', 5672),
+        'user' => env('RABBITMQ_USER', 'ecommerce'),
+        'password' => env('RABBITMQ_PASSWORD', 'ecommerce'),
+    ],
+
 ];
