@@ -5,14 +5,28 @@ export default defineNuxtConfig({
     '@nuxt/ui'
   ],
 
+  ssr: false,
+
+  app: {
+    head: {
+      title: 'Northline',
+      titleTemplate: '%s · Northline',
+      htmlAttrs: {
+        lang: 'en'
+      }
+    }
+  },
+
   devtools: {
     enabled: true
   },
 
   css: ['~/assets/css/main.css'],
 
-  routeRules: {
-    '/': { prerender: true }
+  runtimeConfig: {
+    public: {
+      apiBase: ''
+    }
   },
 
   compatibilityDate: '2026-06-30',
