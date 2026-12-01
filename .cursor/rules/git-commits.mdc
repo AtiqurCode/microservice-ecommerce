@@ -1,0 +1,19 @@
+---
+description: Git identity and commit/push rules for this repo
+alwaysApply: true
+---
+
+# Git identity
+
+Author and committer are always:
+
+- `user.name` = `AtiqurCode`
+- `user.email` = `atqur9@gmail.com`
+
+Set local `git config` to those values before committing. Never commit or push as Cursor, Claude, Copilot, or any agent.
+
+Never add `Co-authored-by: Cursor`, Claude, or similar trailers. If a hook or the IDE injects one, strip it before push.
+
+Commit like a human: match existing `git log` tone, split by feature, stay on `master` (or the current branch). Ask if there are conflicts.
+
+Do not commit or push unless the user asks. Never `--no-verify`. Never force-push `master`/`main` unless they explicitly want history rewritten.

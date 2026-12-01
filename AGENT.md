@@ -9,8 +9,25 @@ This is a learning ecommerce **monorepo**. Follow `docs/ecommerce-microservices-
 - One Postgres instance, four databases: `auth_db`, `product_db`, `order_db`, `inventory_db`.
 - Notification has **no database**. Processed event IDs live in Redis.
 - A service never queries another service's database.
-- Do **not** commit unless the user asks. Never `--no-verify`. Never push unless asked.
 - Stay in the current phase. Do not skip ahead to Payment, Kubernetes, Prometheus, or "while we're here" refactors.
+
+## Git identity (non-negotiable)
+
+Every commit and every push in this repo is **AtiqurCode**, never an agent.
+
+```bash
+git config user.name "AtiqurCode"
+git config user.email "atqur9@gmail.com"
+```
+
+- Author **and** committer must be `AtiqurCode <atqur9@gmail.com>`. Set local repo config before the first commit in a session.
+- Do **not** commit or push as Cursor, Claude, Copilot, or any other agent. GitHub contributor graphs count `Co-authored-by` trailers — never add them.
+- If the tooling injects `Co-authored-by: Cursor <cursoragent@cursor.com>` (or Claude, etc.), strip it **before** the commit is pushed. Amend only that unpushed HEAD if needed.
+- Messages read like a person wrote them. No `feat:` / `chore:` bot prefixes unless this repo already uses them. Match `git log` style.
+- Split by feature. Do not dump the working tree into 1–2 giant commits.
+- Commit on **`master`** if it exists, otherwise the current branch. Do not open a side branch for a normal save unless asked.
+- Ask first if there are merge conflicts. Do not invent a rebase to “fix” them.
+- Do **not** commit unless the user asks. Never `--no-verify`. Never push unless asked. Never `--force` to `master`/`main` unless the user explicitly wants history rewritten.
 
 ## Current phase
 
