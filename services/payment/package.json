@@ -1,0 +1,20 @@
+{
+  "name": "ecommerce-payment",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Stripe payment microservice for Northline",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "amqplib": "^0.10.9",
+    "express": "^5.1.0",
+    "pg": "^8.16.3",
+    "stripe": "^20.0.0"
+  }
+}
