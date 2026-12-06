@@ -21,7 +21,8 @@ function subscribe() {
   <footer class="mt-auto border-t border-default bg-elevated/40">
     <UContainer class="py-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
       <div>
-        <p class="text-xl font-bold tracking-[-0.04em]">
+        <p class="flex items-center gap-2 text-xl font-bold tracking-[-0.04em]">
+          <AppLogo class="size-6" />
           Northline
         </p>
         <p class="mt-3 text-sm text-muted leading-relaxed max-w-xs">

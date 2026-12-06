@@ -20,7 +20,8 @@ async function onLogout() {
     <div class="flex min-h-screen">
       <aside class="hidden md:flex w-60 shrink-0 flex-col border-r border-default bg-default">
         <div class="h-16 px-5 flex items-center border-b border-default">
-          <NuxtLink to="/admin" class="font-bold tracking-tight">
+          <NuxtLink to="/admin" class="flex items-center gap-2 font-bold tracking-tight">
+            <AppLogo class="size-5" />
             Northline Admin
           </NuxtLink>
         </div>

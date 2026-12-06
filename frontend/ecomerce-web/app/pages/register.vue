@@ -46,6 +46,7 @@ useHead({ title: 'Create account' })
     </div>
     <div class="flex items-center">
       <div class="w-full max-w-md mx-auto px-6 py-12 md:py-16">
+        <AppLogo class="size-8 mb-6" />
         <p class="text-xs uppercase tracking-[0.16em] text-muted">
           Account
         </p>

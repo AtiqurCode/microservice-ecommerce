@@ -77,9 +77,12 @@ const accountItems = computed(() => {
           <UIcon name="i-lucide-search" class="size-5" />
         </UButton>
 
-        <NuxtLink to="/" class="shrink-0 mr-2">
-          <span class="block text-lg sm:text-xl font-bold tracking-[-0.04em]">Northline</span>
-          <span class="hidden sm:block text-[10px] uppercase tracking-[0.22em] text-muted -mt-0.5">Est. shop</span>
+        <NuxtLink to="/" class="shrink-0 mr-2 flex items-center gap-2">
+          <AppLogo class="size-7 sm:size-8" />
+          <span>
+            <span class="block text-lg sm:text-xl font-bold tracking-[-0.04em] leading-none">Northline</span>
+            <span class="hidden sm:block text-[10px] uppercase tracking-[0.22em] text-muted mt-0.5">Est. shop</span>
+          </span>
         </NuxtLink>
 
         <form class="hidden md:flex flex-1 max-w-xl mx-auto" @submit.prevent="onSearch">
