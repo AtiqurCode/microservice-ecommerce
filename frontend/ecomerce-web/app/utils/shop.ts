@@ -22,13 +22,18 @@ export function formatCount(value: number | string | null | undefined) {
 }
 
 export function orderStatusColor(status: string) {
-  if (status === 'confirmed' || status === 'delivered') {
+  if (status === 'confirmed' || status === 'delivered' || status === 'paid') {
     return 'success'
   }
-  if (status === 'cancelled' || status === 'stock_failed') {
+  if (status === 'cancelled' || status === 'stock_failed' || status === 'payment_failed') {
     return 'error'
   }
-  if (status === 'pending' || status === 'stock_reserved' || status === 'shipped') {
+  if (
+    status === 'pending'
+    || status === 'awaiting_payment'
+    || status === 'stock_reserved'
+    || status === 'shipped'
+  ) {
     return 'warning'
   }
   return 'neutral'

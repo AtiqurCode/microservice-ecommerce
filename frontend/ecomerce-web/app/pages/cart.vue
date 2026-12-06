@@ -44,6 +44,14 @@ async function checkout() {
   error.value = ''
   try {
     const order = await api('/orders/api/orders', { method: 'POST' })
+    const checkoutUrl = order.checkout_url || order.payment?.checkoutUrl
+    if (checkoutUrl) {
+      // Don't refresh cart first — items stay until PaymentCompleted.
+      // Refreshing here made the bag look empty before Stripe loaded.
+      window.location.href = checkoutUrl
+      return
+    }
+    // No live Stripe URL (e.g. previous session already paid) — show the order.
     await refresh()
     await navigateTo(`/orders/${order.id}`)
   } catch (err) {
@@ -171,20 +179,20 @@ useHead({ title: 'Bag' })
           :loading="busy"
           @click="checkout"
         >
-          Place order
+          Pay with Stripe
         </UButton>
         <p class="text-xs text-muted mt-3 leading-relaxed">
-          We’ll confirm stock, then email a receipt. Payment capture isn’t in this version — checkout still reserves inventory.
+          Checkout creates your order, holds stock, then sends you to Stripe to pay. You’ll land back on the order page when Stripe redirects.
         </p>
         <p v-if="error" class="text-sm text-error mt-3">
           {{ error }}
         </p>
         <ul class="mt-5 space-y-2 text-xs text-muted">
           <li class="flex items-center gap-2">
-            <UIcon name="i-lucide-shield-check" class="size-3.5" /> Secure checkout
+            <UIcon name="i-lucide-shield-check" class="size-3.5" /> Stripe Checkout (test mode)
           </li>
           <li class="flex items-center gap-2">
-            <UIcon name="i-lucide-package" class="size-3.5" /> Stock reserved on place order
+            <UIcon name="i-lucide-package" class="size-3.5" /> Stock held while you pay
           </li>
         </ul>
       </aside>

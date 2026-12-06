@@ -12,9 +12,11 @@ const q = ref('')
 const statusFilter = ref('')
 const statuses = [
   { label: 'Any status', value: '' },
+  { label: 'Awaiting payment', value: 'awaiting_payment' },
   { label: 'Pending', value: 'pending' },
   { label: 'Stock reserved', value: 'stock_reserved' },
   { label: 'Stock failed', value: 'stock_failed' },
+  { label: 'Payment failed', value: 'payment_failed' },
   { label: 'Confirmed', value: 'confirmed' },
   { label: 'Shipped', value: 'shipped' },
   { label: 'Delivered', value: 'delivered' },

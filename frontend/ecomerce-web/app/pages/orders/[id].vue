@@ -5,11 +5,37 @@ const route = useRoute()
 const api = useApi()
 const order = ref(await api(`/orders/api/orders/${route.params.id}`))
 
-let timer
+const paidQuery = computed(() => route.query.paid === '1')
+const cancelledQuery = computed(() => route.query.cancelled === '1')
 
-onMounted(() => {
+const waitingStatuses = ['awaiting_payment', 'pending', 'stock_reserved']
+
+let timer
+let cancelStarted = false
+
+async function syncCancelFromStripe() {
+  if (!cancelledQuery.value || cancelStarted) {
+    return
+  }
+  if (!waitingStatuses.includes(order.value.status)) {
+    return
+  }
+  cancelStarted = true
+  try {
+    // Stripe cancel_url does not send a webhook — tell Order to fail + release stock.
+    order.value = await api(`/orders/api/orders/${route.params.id}/cancel-payment`, {
+      method: 'POST'
+    })
+  } catch {
+    cancelStarted = false
+  }
+}
+
+onMounted(async () => {
+  await syncCancelFromStripe()
+
   timer = setInterval(async () => {
-    if (!['pending', 'stock_reserved'].includes(order.value.status)) {
+    if (!waitingStatuses.includes(order.value.status)) {
       clearInterval(timer)
       return
     }
@@ -31,6 +57,23 @@ function formatDate(value) {
     hour: 'numeric',
     minute: '2-digit'
   })
+}
+
+async function resumePayment() {
+  // Ask Order/Payment for a live session — stored URLs die after complete/expire.
+  try {
+    const fresh = await api('/orders/api/orders', { method: 'POST' })
+    const url = fresh.checkout_url || fresh.payment?.checkoutUrl
+    if (url) {
+      window.location.href = url
+      return
+    }
+  } catch {
+    const url = order.value.payment?.checkoutUrl
+    if (url) {
+      window.location.href = url
+    }
+  }
 }
 
 useHead({ title: `Order #${order.value.id}` })
@@ -61,13 +104,31 @@ useHead({ title: `Order #${order.value.id}` })
     </div>
 
     <UAlert
-      v-if="order.status === 'pending' || order.status === 'stock_reserved'"
+      v-if="paidQuery && waitingStatuses.includes(order.status)"
+      class="mt-8"
+      color="info"
+      variant="subtle"
+      icon="i-lucide-loader-circle"
+      title="Payment received — confirming"
+      description="Stripe redirected you back. We’re waiting for the payment webhook to confirm the order."
+    />
+    <UAlert
+      v-else-if="cancelledQuery || order.status === 'payment_failed'"
       class="mt-8"
       color="warning"
       variant="subtle"
-      icon="i-lucide-loader-circle"
-      title="Reserving stock"
-      description="Inventory is locking SKUs over RabbitMQ. This page refreshes on its own."
+      icon="i-lucide-circle-alert"
+      title="Payment cancelled or failed"
+      description="No charge went through. Your bag still has the items — open it and try checkout again."
+    />
+    <UAlert
+      v-else-if="order.status === 'awaiting_payment' || order.status === 'stock_reserved'"
+      class="mt-8"
+      color="warning"
+      variant="subtle"
+      icon="i-lucide-credit-card"
+      title="Awaiting payment"
+      description="Finish paying on Stripe. Stock is held until payment completes or fails."
     />
     <UAlert
       v-else-if="order.status === 'stock_failed'"
@@ -76,7 +137,7 @@ useHead({ title: `Order #${order.value.id}` })
       variant="subtle"
       icon="i-lucide-package-x"
       title="Not enough stock"
-      description="Reservation failed. The bag was already cleared — add the items again if you still want them."
+      description="Reservation failed. Add the items to your bag again if you still want them."
     />
     <UAlert
       v-else-if="order.status === 'confirmed'"
@@ -84,9 +145,18 @@ useHead({ title: `Order #${order.value.id}` })
       color="success"
       variant="subtle"
       icon="i-lucide-mail-check"
-      title="Confirmation sent"
-      description="Check Mailpit for the receipt. Stock is reserved."
+      title="Paid and confirmed"
+      description="Check Mailpit for the receipt. Your bag was cleared after payment succeeded."
     />
+
+    <div
+      v-if="order.payment?.checkoutUrl && waitingStatuses.includes(order.status)"
+      class="mt-6"
+    >
+      <UButton color="neutral" size="lg" @click="resumePayment">
+        Continue to Stripe
+      </UButton>
+    </div>
 
     <div class="mt-8 rounded-2xl border border-default divide-y divide-default">
       <div
@@ -118,6 +188,9 @@ useHead({ title: `Order #${order.value.id}` })
     </div>
 
     <div class="mt-8 flex flex-wrap gap-3">
+      <UButton to="/cart" color="neutral" v-if="order.status === 'payment_failed'">
+        Back to bag
+      </UButton>
       <UButton to="/products" color="neutral">
         Continue shopping
       </UButton>
