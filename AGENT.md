@@ -6,10 +6,10 @@ This is a learning ecommerce **monorepo**. Follow `docs/ecommerce-microservices-
 
 - Run everything through **Docker Compose**. Do not assume Herd/local PHP/Java/Python are the runtime.
 - **PostgreSQL only**. No SQLite, no MySQL. Database-per-service = separate databases, not separate Postgres containers.
-- One Postgres instance, four databases: `auth_db`, `product_db`, `order_db`, `inventory_db`.
+- One Postgres instance, five databases: `auth_db`, `product_db`, `order_db`, `inventory_db`, `payment_db`.
 - Notification has **no database**. Processed event IDs live in Redis.
 - A service never queries another service's database.
-- Stay in the current phase. Do not skip ahead to Payment, Kubernetes, Prometheus, or "while we're here" refactors.
+- Stay in the current phase. Do not skip ahead to Kubernetes, Prometheus, or "while we're here" refactors.
 
 ## Git identity (non-negotiable)
 
@@ -31,7 +31,7 @@ git config user.email "atqur9@gmail.com"
 
 ## Current phase
 
-**Phase 8+ — Admin + events.** Sanctum (not JWT). Search service, async stock reservation, password reset. Still no Payment / K8s / Prometheus.
+**Phase 9 — Payment.** Sanctum (not JWT). Search, async stock reservation, password reset, Stripe Checkout via the Node payment service. Still no K8s / Prometheus.
 
 ## Layout (actual folders, not the plan's names)
 
@@ -43,6 +43,7 @@ services/order            Laravel 13  (API; ignore Livewire UI)
 services/inventory        Spring Boot
 services/notification     FastAPI
 services/search           FastAPI
+services/payment          Express + Stripe
 infrastructure/           nginx, postgres init
 docker-compose.yml
 ```
@@ -58,6 +59,7 @@ docker-compose.yml
 | Inventory | http://localhost:8080/inventory/health |
 | Notification | http://localhost:8080/notifications/health |
 | Search | http://localhost:8080/search/health |
+| Payment | http://localhost:8080/payments/health |
 | RabbitMQ UI | http://localhost:15672 (ecommerce / ecommerce) |
 | Postgres UI (pgAdmin) | http://localhost:5050 (admin@example.com / ecommerce) |
 | Redis UI | http://localhost:8083 |
