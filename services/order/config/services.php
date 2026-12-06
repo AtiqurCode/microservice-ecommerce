@@ -47,6 +47,11 @@ return [
         'url' => env('INVENTORY_SERVICE_URL', 'http://inventory:8080'),
     ],
 
+    'payment' => [
+        'url' => env('PAYMENT_SERVICE_URL', 'http://payment:8000'),
+        'currency' => env('PAYMENT_CURRENCY', 'usd'),
+    ],
+
     'rabbitmq' => [
         'host' => env('RABBITMQ_HOST', 'rabbitmq'),
         'port' => env('RABBITMQ_PORT', 5672),

@@ -3,7 +3,6 @@
 namespace App\Console\Commands;
 
 use App\Models\Order;
-use App\Services\OrderEventPublisher;
 use Illuminate\Console\Command;
 use PhpAmqpLib\Connection\AMQPStreamConnection;
 use PhpAmqpLib\Message\AMQPMessage;
@@ -15,11 +14,11 @@ class ConsumeStockEvents extends Command
 
     protected $description = 'Apply StockReserved / StockReservationFailed to orders';
 
-    public function handle(OrderEventPublisher $publisher): int
+    public function handle(): int
     {
         while (true) {
             try {
-                $this->listen($publisher);
+                $this->listen();
             } catch (Throwable $exception) {
                 $this->error($exception->getMessage());
                 sleep(3);
@@ -27,7 +26,7 @@ class ConsumeStockEvents extends Command
         }
     }
 
-    private function listen(OrderEventPublisher $publisher): void
+    private function listen(): void
     {
         $connection = new AMQPStreamConnection(
             (string) config('services.rabbitmq.host'),
@@ -43,8 +42,8 @@ class ConsumeStockEvents extends Command
         $channel->queue_bind('order.stock-failed', 'inventory.events', 'stock.reservation.failed');
 
         $channel->basic_qos(null, 1, null);
-        $channel->basic_consume('order.stock-reserved', '', false, false, false, false, function (AMQPMessage $message) use ($publisher): void {
-            $this->onReserved($message, $publisher);
+        $channel->basic_consume('order.stock-reserved', '', false, false, false, false, function (AMQPMessage $message): void {
+            $this->onReserved($message);
         });
         $channel->basic_consume('order.stock-failed', '', false, false, false, false, function (AMQPMessage $message): void {
             $this->onFailed($message);
@@ -55,26 +54,16 @@ class ConsumeStockEvents extends Command
         }
     }
 
-    private function onReserved(AMQPMessage $message, OrderEventPublisher $publisher): void
+    private function onReserved(AMQPMessage $message): void
     {
         try {
             $order = $this->orderFrom($message);
-            if ($order && in_array($order->status, ['pending', 'stock_reserved'], true)) {
-                $order->update(['status' => 'stock_reserved']);
-                $order->update(['status' => 'confirmed']);
-                $fresh = $order->fresh('items');
-                $publisher->confirmed([
-                    'order_id' => $fresh->id,
-                    'user_id' => $fresh->user_id,
-                    'email' => $fresh->customer_email,
-                    'name' => $fresh->customer_name,
-                    'total' => $fresh->total,
-                    'items' => $fresh->items->map(fn ($item): array => [
-                        'name' => $item->name,
-                        'quantity' => $item->quantity,
-                        'price' => $item->price,
-                    ])->all(),
-                ]);
+            // Stock is held while the shopper finishes Stripe Checkout.
+            // Confirmation waits for PaymentCompleted.
+            if ($order && in_array($order->status, ['awaiting_payment', 'pending', 'stock_reserved'], true)) {
+                if ($order->status !== 'awaiting_payment') {
+                    $order->update(['status' => 'stock_reserved']);
+                }
             }
             $message->ack();
         } catch (Throwable $exception) {
@@ -87,7 +76,7 @@ class ConsumeStockEvents extends Command
     {
         try {
             $order = $this->orderFrom($message);
-            if ($order && $order->status === 'pending') {
+            if ($order && in_array($order->status, ['awaiting_payment', 'pending', 'stock_reserved'], true)) {
                 $order->update(['status' => 'stock_failed']);
             }
             $message->ack();
