@@ -1,7 +1,6 @@
 # Northline — Ecommerce Microservices
 
-Learning monorepo for a production-inspired shop (**Northline**).  
-Everything runs in **Docker Compose**. Each service owns its data, talks over **HTTP** or **RabbitMQ**, and never queries another service’s database.
+Shop, cart, Stripe Checkout, stock reservation, and admin — one Docker Compose stack. Each service owns its database, talks over **HTTP** or **RabbitMQ**, and never reads another service’s tables.
 
 | | |
 |---|---|
@@ -9,23 +8,92 @@ Everything runs in **Docker Compose**. Each service owns its data, talks over **
 | **Admin** | http://localhost:8080/admin |
 | **Shopper** | `demo@shop.test` / `password` |
 | **Admin user** | `admin@northline.test` / `password` |
+| **Test card** | `4242 4242 4242 4242` · any future expiry · any CVC |
 
-Plans: `docs/` · Agent rules: `AGENT.md`
+Plans: `docs/` · Agent rules: `AGENT.md` · Payment: `services/payment/README.md`
+
+---
+
+## Demo
+
+Full walkthrough: browse the catalog, add to bag, pay with Stripe (test mode), land on a confirmed order, then open admin.
+
+[![E-Commerce Microservices Application Demo with Stripe — Watch Video](https://www.loom.com/v1/videos/3aacb6b9ca0c4501ab3e2849bdae6ae5/thumbnail.gif)](https://www.loom.com/share/3aacb6b9ca0c4501ab3e2849bdae6ae5)
+
+**[Watch the demo](https://www.loom.com/share/3aacb6b9ca0c4501ab3e2849bdae6ae5)** — E-Commerce Microservices Application Demo with Stripe.
+
+The same path, as stills. Checkout only flips to **Confirmed** after the Stripe webhook, not when the success page loads.
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<img src="screenshots/Ecomerce%20Home%20Page.png" alt="Northline home — category aisles and on-sale products">
+<br><strong>Home</strong> — categories and the sale grid. Catalog is Product; search box hits Search.
+</td>
+<td width="50%" valign="top">
+<img src="screenshots/Ecomerce%20Product%20Details%20Page.png" alt="Product detail for noise-canceling headphones">
+<br><strong>Product</strong> — price, rating, stock left, add to bag. Stock count comes from Inventory.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="screenshots/Ecomerce%20cart%20Page.png" alt="Cart with order summary and Pay with Stripe">
+<br><strong>Bag</strong> — Order owns the cart. <em>Pay with Stripe</em> creates the order, holds stock, then redirects.
+</td>
+<td width="50%" valign="top">
+<img src="screenshots/Ecomerce%20order%20payment%20Page.png" alt="Stripe Checkout in test mode for the bag total">
+<br><strong>Stripe Checkout</strong> — hosted by Stripe. Payment stores the session; it does not charge the card itself.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="screenshots/Ecomerce%20order%20details%20Page.png" alt="Confirmed order with paid line items">
+<br><strong>Order</strong> — <em>Confirmed</em> after <code>PaymentCompleted</code>. Receipt is in Mailpit (<code>:8025</code>).
+</td>
+<td width="50%" valign="top">
+<img src="screenshots/Ecomerce%20Admin%20Dashboard%20Page.png" alt="Admin overview of products, stock, orders, and Stripe revenue">
+<br><strong>Admin</strong> — catalog, stock, orders, Stripe rows, and activity. Each card is a different service.
+</td>
+</tr>
+</table>
+
+### What to click
+
+1. Log in as `demo@shop.test` / `password`.
+2. Open a product, add it to the bag, **Pay with Stripe**.
+3. Pay with `4242 4242 4242 4242`. You should land on the order page with **Confirmed**.
+4. Open [Mailpit](http://localhost:8025) for the receipt.
+5. Log in as `admin@northline.test` / `password` and check **Overview**, **Orders**, and **Payments**.
+
+If the order stays unpaid, the webhook forwarder is not running. See [Stripe](#stripe-required-for-checkout) below.
+
+### Where the interesting code is
+
+| You want to see | Open |
+|---|---|
+| Shop + admin UI | `frontend/ecomerce-web` |
+| Gateway routes | `infrastructure/nginx/default.conf` |
+| Create order + start Checkout | `services/order/app/Http/Controllers/OrderController.php` |
+| Stripe session + webhook | `services/payment/src/paymentService.js` |
+| Hold stock on `OrderCreated` | `services/inventory/src/main/java/com/example/inventory/OrderCreatedListener.java` |
+| Confirm or fail the order | `services/order/app/Console/Commands/ConsumePaymentEvents.php` |
+| Confirmation email | `services/notification/app/main.py` |
 
 ---
 
 ## Table of contents
 
-1. [Quick start](#1-quick-start)
-2. [Requirements & stack](#2-requirements--stack)
-3. [Repository structure](#3-repository-structure)
-4. [Architecture overview](#4-architecture-overview)
-5. [How services communicate](#5-how-services-communicate)
-6. [Databases](#6-databases)
-7. [URLs, ports & tooling](#7-urls-ports--tooling)
-8. [Day-to-day commands](#8-day-to-day-commands)
-9. [Troubleshooting](#9-troubleshooting)
-10. [Further reading](#10-further-reading)
+- [Demo](#demo) — video, screenshots, click path, code map
+- [Quick start](#1-quick-start)
+- [Requirements & stack](#2-requirements--stack)
+- [Repository structure](#3-repository-structure)
+- [Architecture overview](#4-architecture-overview)
+- [How services communicate](#5-how-services-communicate)
+- [Databases](#6-databases)
+- [URLs, ports & tooling](#7-urls-ports--tooling)
+- [Day-to-day commands](#8-day-to-day-commands)
+- [Troubleshooting](#9-troubleshooting)
+- [Further reading](#10-further-reading)
 
 ---
 
