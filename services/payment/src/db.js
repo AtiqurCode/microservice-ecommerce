@@ -105,3 +105,36 @@ export async function markStripeEventProcessed(eventId, eventType) {
   );
   return result.rowCount === 0;
 }
+
+export async function listPayments({ status, limit = 100 } = {}) {
+  const capped = Math.min(Math.max(Number(limit) || 100, 1), 500);
+  if (status) {
+    const { rows } = await pool.query(
+      `SELECT * FROM payments WHERE status = $1 ORDER BY created_at DESC LIMIT $2`,
+      [status, capped],
+    );
+    return rows;
+  }
+  const { rows } = await pool.query(
+    `SELECT * FROM payments ORDER BY created_at DESC LIMIT $1`,
+    [capped],
+  );
+  return rows;
+}
+
+export async function findPaymentById(id) {
+  const { rows } = await pool.query(`SELECT * FROM payments WHERE id = $1`, [id]);
+  return rows[0] || null;
+}
+
+export async function listStripeEvents({ limit = 100 } = {}) {
+  const capped = Math.min(Math.max(Number(limit) || 100, 1), 500);
+  const { rows } = await pool.query(
+    `SELECT event_id, event_type, processed_at
+     FROM processed_stripe_events
+     ORDER BY processed_at DESC
+     LIMIT $1`,
+    [capped],
+  );
+  return rows;
+}

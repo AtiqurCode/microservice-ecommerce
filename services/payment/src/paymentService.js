@@ -1,8 +1,11 @@
 import { config } from "./config.js";
 import {
+  findPaymentById,
   findPaymentByOrderId,
   findPaymentBySessionId,
   insertPayment,
+  listPayments,
+  listStripeEvents,
   markStripeEventProcessed,
   updatePayment,
 } from "./db.js";
@@ -356,8 +359,33 @@ function toPublic(row) {
     // Completed sessions must not be reused as redirect targets.
     checkoutUrl: status === "paid" || status === "failed" ? null : row.checkout_url,
     stripeSessionId: row.stripe_session_id,
+    stripePaymentIntentId: row.stripe_payment_intent_id,
     failureReason: row.failure_reason,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
+}
+
+export async function listPaymentsForAdmin(query = {}) {
+  const rows = await listPayments(query);
+  return rows.map(toPublic);
+}
+
+export async function getPaymentById(id) {
+  const row = await findPaymentById(Number(id));
+  if (!row) {
+    const err = new Error("Payment not found");
+    err.status = 404;
+    throw err;
+  }
+  return toPublic(row);
+}
+
+export async function listStripeEventsForAdmin(query = {}) {
+  const rows = await listStripeEvents(query);
+  return rows.map((row) => ({
+    eventId: row.event_id,
+    eventType: row.event_type,
+    processedAt: row.processed_at,
+  }));
 }

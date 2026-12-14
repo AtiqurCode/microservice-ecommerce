@@ -1,9 +1,13 @@
 import { Router } from "express";
+import { requireAdmin } from "./adminAuth.js";
 import { config } from "./config.js";
 import {
   createCheckoutSession,
+  getPaymentById,
   getPaymentForOrder,
   handleStripeWebhook,
+  listPaymentsForAdmin,
+  listStripeEventsForAdmin,
   markOrderPaymentFailed,
 } from "./paymentService.js";
 import { stripe } from "./stripeClient.js";
@@ -16,6 +20,46 @@ routes.get("/health", (_req, res) => {
     service: "payment",
     stripe: Boolean(stripe),
   });
+});
+
+/** Admin: recent payments from payment_db */
+routes.get("/api/admin/payments", requireAdmin, async (req, res) => {
+  try {
+    const payments = await listPaymentsForAdmin({
+      status: req.query.status || undefined,
+      limit: req.query.limit,
+    });
+    res.json(payments);
+  } catch (error) {
+    res.status(error.status || 500).json({
+      message: error.message || "Could not list payments",
+    });
+  }
+});
+
+routes.get("/api/admin/payments/:id", requireAdmin, async (req, res) => {
+  try {
+    const payment = await getPaymentById(req.params.id);
+    res.json(payment);
+  } catch (error) {
+    res.status(error.status || 500).json({
+      message: error.message || "Payment lookup failed",
+    });
+  }
+});
+
+/** Admin: processed Stripe webhook events (idempotency log) */
+routes.get("/api/admin/stripe-events", requireAdmin, async (req, res) => {
+  try {
+    const events = await listStripeEventsForAdmin({
+      limit: req.query.limit,
+    });
+    res.json(events);
+  } catch (error) {
+    res.status(error.status || 500).json({
+      message: error.message || "Could not list Stripe events",
+    });
+  }
 });
 
 /**

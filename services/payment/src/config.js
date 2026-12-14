@@ -18,6 +18,9 @@ export const config = {
   stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET || "",
   frontendUrl: (process.env.FRONTEND_URL || "http://localhost:8080").replace(/\/$/, ""),
   currency: (process.env.PAYMENT_CURRENCY || "usd").toLowerCase(),
+  authServiceUrl: (
+    process.env.AUTH_SERVICE_URL || "http://auth:8000"
+  ).replace(/\/$/, ""),
   rabbitmq: {
     host: process.env.RABBITMQ_HOST || "rabbitmq",
     port: Number(process.env.RABBITMQ_PORT || 5672),

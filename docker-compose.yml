@@ -349,10 +349,13 @@ services:
       STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
       PAYMENT_CURRENCY: ${PAYMENT_CURRENCY:-usd}
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8080}
+      AUTH_SERVICE_URL: http://auth:8000
     depends_on:
       postgres:
         condition: service_healthy
       rabbitmq:
+        condition: service_healthy
+      auth:
         condition: service_healthy
     ports:
       - "8005:8000"
